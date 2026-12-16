@@ -1,0 +1,17 @@
+# CPU pilot for the progress report: two small Pythia models across training.
+seq_len: 512
+n_query: 64
+n_seqs: 4
+budgets: [0.05, 0.25]
+mmeb_iters: 300
+model_dtype: float32
+out_dir: outputs/e1_pilot
+
+eval_text:
+  n_docs: 16
+  min_tokens: 1000
+  holdout_mod: 100
+
+models:
+  - {id: EleutherAI/pythia-70m,  revisions: {logspaced: 9}}
+  - {id: EleutherAI/pythia-160m, revisions: {logspaced: 9}}

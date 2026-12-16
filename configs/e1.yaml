@@ -1,0 +1,32 @@
+# E1 census: Pythia (no QK-norm) and OLMo-2 (QK-norm) across scale and training.
+# Context 2048 for every model (Pythia's training length) so numbers are comparable across suites.
+seq_len: 2048
+n_query: 64
+n_seqs: 8
+budgets: [0.01, 0.05, 0.10, 0.25]
+mmeb_iters: 500
+model_dtype: float32
+out_dir: outputs/e1
+
+eval_text:
+  n_docs: 64          # more than n_seqs, in case some docs are short under a given tokenizer
+  min_tokens: 3000    # GPT-2 token count reported by FineWeb-Edu
+  holdout_mod: 100
+
+pythia_steps: &pythia_steps
+  logspaced: 16       # ~16 checkpoints from step 0 to 143000
+
+# Pythia: verify_weights audits each branch's weight files and loads only files unique to that checkpoint
+# (Pythia-2.8B branches carry stale copies of another checkpoint's weights; ambiguous revisions are skipped).
+models:
+  - {id: EleutherAI/pythia-70m,  revisions: *pythia_steps, verify_weights: true}
+  - {id: EleutherAI/pythia-160m, revisions: *pythia_steps, verify_weights: true}
+  - {id: EleutherAI/pythia-410m, revisions: *pythia_steps, verify_weights: true}
+  - {id: EleutherAI/pythia-1b,   revisions: *pythia_steps, verify_weights: true}
+  - {id: EleutherAI/pythia-1.4b, revisions: *pythia_steps, verify_weights: true}
+  - {id: EleutherAI/pythia-2.8b, revisions: *pythia_steps, verify_weights: true, model_dtype: bfloat16}
+  - {id: EleutherAI/pythia-6.9b, revisions: *pythia_steps, verify_weights: true, model_dtype: bfloat16}
+  - {id: EleutherAI/pythia-12b,  revisions: *pythia_steps, verify_weights: true, model_dtype: bfloat16}
+  - {id: allenai/OLMo-2-0425-1B, revisions: {logspaced: 16, include: stage1}, verify_weights: true}
+  - {id: allenai/OLMo-2-1124-7B, revisions: {logspaced: 16, include: stage1}, model_dtype: bfloat16,
+     verify_weights: true}

@@ -1,0 +1,26 @@
+# CPU pilot for the progress report: Pythia-160M, 24 sampled heads, 2 sequences, 2 seeds.
+seq_len: 1024
+n_cont: 64
+n_seqs: 2
+budgets: [0.125, 0.25]
+calib_len: 128
+model_dtype: float32
+heads: {sample: 24}
+seeds: [0, 1]
+out_dir: outputs/e3_pilot
+
+eval_text:
+  n_docs: 16
+  min_tokens: 1500
+  holdout_mod: 100
+
+methods:
+  - {name: qjl_v4_c,    cls: QJL,        b_v: 4, center: true}
+  - {name: tq_v2_c,     cls: TurboQuant, b_v: 2, center: true}
+  - {name: h2o,         cls: H2O}
+  - {name: topk_oracle, cls: TopKOracle}
+  - {name: uniform,     cls: UniformSubset}
+  - {name: coreset_kh,  cls: KernelHalving}
+
+models:
+  - {id: EleutherAI/pythia-160m}

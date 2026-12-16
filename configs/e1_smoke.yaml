@@ -1,0 +1,17 @@
+# Small CPU-friendly run to check the E1 pipeline end to end.
+seq_len: 512
+n_query: 32
+n_seqs: 2
+budgets: [0.05, 0.25]
+mmeb_iters: 200
+model_dtype: float32
+out_dir: outputs/e1_smoke
+
+eval_text:
+  n_docs: 8
+  min_tokens: 1000
+  holdout_mod: 100
+
+models:
+  - {id: EleutherAI/pythia-70m, revisions: [step0, step1000, step143000]}
+  - {id: EleutherAI/pythia-160m, revisions: main}

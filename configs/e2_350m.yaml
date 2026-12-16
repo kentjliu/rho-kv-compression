@@ -1,0 +1,12 @@
+# E2 scale check, 350M: 3 arms x 1 seed at the LR chosen at 125M.
+preset: 350m
+seq_len: 2048
+total_tokens: 7.0e+9        # ~Chinchilla for 350M
+batch_tokens: 524288
+micro_batch: 8             # grad_accum 32 on one GPU
+lr: 6.0e-4                 # replace with the 125M sweep winner
+warmup_steps: 700
+softcap: 30.0
+n_snapshots: 16
+data_dir: data/fineweb_edu_gpt2
+out_root: checkpoints/e2

@@ -1,0 +1,32 @@
+# E3: per-head delta-KL at equal bits + per-head predictor statistics (T2 rule inputs).
+# fp32 on purpose: in bf16 the Exact noise floor is far higher than the effects we compare.
+seq_len: 4096          # context = seq_len - n_cont
+n_cont: 128
+n_seqs: 4
+budgets: [0.0625, 0.125, 0.25]   # fraction of the head's exact fp16 cache
+calib_len: 256
+model_dtype: float32
+heads: {sample: 128}   # spread evenly over layers; use "all" for the full sweep of one model
+seed: 0
+out_dir: outputs/e3
+
+eval_text:
+  n_docs: 64
+  min_tokens: 6000
+  holdout_mod: 100
+
+seeds: [0, 1, 2]         # randomized methods (QJL, TurboQuant, coresets) run once per seed
+
+methods:               # an Exact method (noise floor) is added automatically
+  - {name: qjl_v4_c,    cls: QJL,        b_v: 4, center: true}
+  - {name: tq_v2_c,     cls: TurboQuant, b_v: 2, center: true}
+  - {name: tq_v4_c,     cls: TurboQuant, b_v: 4, center: true}
+  - {name: h2o,         cls: H2O}
+  - {name: topk_oracle, cls: TopKOracle}
+  - {name: uniform,     cls: UniformSubset}
+  - {name: coreset_kh,  cls: KernelHalving}   # simplified discrepancy halving (not Cohen's exact algorithm)
+
+models:
+  - {id: meta-llama/Llama-3.1-8B, heads: all}   # gated: needs HF_TOKEN
+  - {id: Qwen/Qwen2.5-7B}
+  - {id: google/gemma-3-4b-pt}                  # gated; global layers only

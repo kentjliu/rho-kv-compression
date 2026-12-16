@@ -1,0 +1,45 @@
+[project]
+name = "kvrho"
+version = "0.1.0"
+description = "Per-head rho census and equal-bits KV-cache compressor comparison (COMS 6998 project)"
+readme = "README.md"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    "datasets>=5.1.0",
+    "numpy>=2.4.6",
+    "pandas>=3.1.0",
+    "pyarrow>=26.0.0",
+    "pyyaml>=6.0.3",
+    "torch>=2.15.0",
+    "tqdm>=4.70.1",
+    "transformers>=5.22.0",
+]
+
+[project.optional-dependencies]
+aws = [
+    "boto3>=1.43.123",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/kvrho"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+extend-exclude = ["notebooks"]  # executed notebooks keep their committed form
+
+[dependency-groups]
+dev = [
+    "ipykernel>=7.4.0",
+    "matplotlib>=3.11.2",
+    "nbconvert>=7.17.2",
+    "pytest>=9.2.0",
+    "ruff>=0.17.3",
+]

@@ -1,0 +1,29 @@
+# Ablation: larger budgets (37.5%, 50% of the fp16 cache), per-token vs subset, on the four public E3 models.
+# Same documents, heads, seeds and protocol as configs/e3_small.yaml + configs/e3_family2.yaml (12 sequences).
+# TurboQuant caps keys at 9 bits per coordinate, so at these budgets the extra bits only help through the values:
+# 8-bit values are included so the per-token side can actually use the budget.
+seq_len: 4096          # context = seq_len - n_cont
+n_cont: 128
+n_seqs: 12
+budgets: [0.375, 0.5]
+calib_len: 256
+model_dtype: float32
+seeds: [0, 1, 2]
+out_dir: outputs/e3_budgets
+
+eval_text:
+  n_docs: 64
+  min_tokens: 6000
+  holdout_mod: 100
+
+methods:               # an Exact method (noise floor) is added automatically
+  - {name: tq_v2_c, cls: TurboQuant, b_v: 2, center: true}
+  - {name: tq_v4_c, cls: TurboQuant, b_v: 4, center: true}
+  - {name: tq_v8_c, cls: TurboQuant, b_v: 8, center: true}
+  - {name: h2o,     cls: H2O}
+
+models:
+  - {id: Qwen/Qwen2.5-1.5B, heads: all}
+  - {id: Qwen/Qwen2.5-3B, heads: all}
+  - {id: allenai/OLMo-2-0425-1B, heads: {sample: 128}}
+  - {id: EleutherAI/pythia-1.4b, seq_len: 2048, heads: {sample: 128}}

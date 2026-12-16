@@ -1,0 +1,30 @@
+# E3 on a second model family (and the QK-norm contrast): OLMo-2-1B (QK-norm) and Pythia-1.4B (no QK-norm).
+# Both are multi-head (16 KV heads/layer), so 128 heads are sampled per model, spread evenly over layers.
+# Same methods, budgets, seeds, and protocol as configs/e3_small.yaml (Qwen2.5-1.5B/3B).
+seq_len: 4096          # context = seq_len - n_cont
+n_cont: 128
+n_seqs: 4
+budgets: [0.0625, 0.125, 0.25]
+calib_len: 256
+model_dtype: float32
+heads: {sample: 128}
+seeds: [0, 1, 2]
+out_dir: outputs/e3
+
+eval_text:
+  n_docs: 64
+  min_tokens: 6000
+  holdout_mod: 100
+
+methods:               # an Exact method (noise floor) is added automatically
+  - {name: qjl_v4_c,    cls: QJL,        b_v: 4, center: true}
+  - {name: tq_v2_c,     cls: TurboQuant, b_v: 2, center: true}
+  - {name: tq_v4_c,     cls: TurboQuant, b_v: 4, center: true}
+  - {name: h2o,         cls: H2O}
+  - {name: topk_oracle, cls: TopKOracle}
+  - {name: uniform,     cls: UniformSubset}
+  - {name: coreset_kh,  cls: KernelHalving}   # simplified discrepancy halving (not Cohen's exact algorithm)
+
+models:
+  - {id: allenai/OLMo-2-0425-1B}              # 16 layers x 16 KV heads, head_dim 128, context 4096
+  - {id: EleutherAI/pythia-1.4b, seq_len: 2048}  # 24 x 16, head_dim 128; trained at 2048 tokens

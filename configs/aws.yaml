@@ -1,0 +1,13 @@
+# SageMaker settings for scripts/aws/launch.py. Fill in bucket and role_arn (see README "AWS setup").
+profile: default            # your AWS CLI profile
+region: us-east-1
+bucket: ""                  # your S3 bucket (required)
+prefix: kv-rho-census   # everything goes under s3://<bucket>/<prefix>/
+role_arn: ""                # your SageMaker execution role ARN (required)
+image: 763104351884.dkr.ecr.us-east-1.amazonaws.com/pytorch-training:2.10.0-gpu-py313-cu130-ubuntu22.04-sagemaker-v2.5
+instance: ml.g5.2xlarge # 1x A10G 24GB; choose an instance type you have training quota for
+volume_gb: 200
+max_hours: 6
+tags:
+  project: coms6998
+  owner: ""

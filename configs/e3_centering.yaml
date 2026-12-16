@@ -1,0 +1,26 @@
+# Ablation: key centering. QJL and TurboQuant with raw (uncentered) keys at the 25% budget, on the four public E3
+# models; compare with the centered runs (qjl_v4_c, tq_v2_c, tq_v4_c) in outputs/e3 (same documents, heads, seeds).
+seq_len: 4096
+n_cont: 128
+n_seqs: 12
+budgets: [0.25]
+calib_len: 256
+model_dtype: float32
+seeds: [0, 1, 2]
+out_dir: outputs/e3_centering
+
+eval_text:
+  n_docs: 64
+  min_tokens: 6000
+  holdout_mod: 100
+
+methods:
+  - {name: qjl_v4_raw, cls: QJL,        b_v: 4, center: false}
+  - {name: tq_v2_raw,  cls: TurboQuant, b_v: 2, center: false}
+  - {name: tq_v4_raw,  cls: TurboQuant, b_v: 4, center: false}
+
+models:
+  - {id: Qwen/Qwen2.5-1.5B, heads: all}
+  - {id: Qwen/Qwen2.5-3B, heads: all}
+  - {id: allenai/OLMo-2-0425-1B, heads: {sample: 128}}
+  - {id: EleutherAI/pythia-1.4b, seq_len: 2048, heads: {sample: 128}}

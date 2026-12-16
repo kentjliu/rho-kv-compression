@@ -1,0 +1,34 @@
+# E3 on our own E2 models (125M, lr 6e-4, seed 0): baseline vs per-head QK-norm vs logit soft-cap 30.
+# Final snapshots, mounted as a SageMaker input channel `e2final` (s3://<bucket>/<prefix>/runs/e2-125m-lr6e-4/e2_final/):
+#     launch.py --input e2final=s3://.../runs/e2-125m-lr6e-4/e2_final/ ...
+# Our GPT models have no KV cache, so E3 uses the reference harness (one full forward per evaluation): GPU only.
+# Same methods, seeds, and protocol as configs/e3_small.yaml; context 2048 (the training length); all 144 heads.
+# Budgets 12.5% and 25% only (at 6.25% per-token methods never fit in the other E3 models).
+seq_len: 2048          # context = seq_len - n_cont
+n_cont: 128
+n_seqs: 4
+budgets: [0.125, 0.25]
+calib_len: 256
+model_dtype: float32
+heads: all
+seeds: [0, 1, 2]
+out_dir: outputs/e3_e2
+
+eval_text:
+  n_docs: 64
+  min_tokens: 3000
+  holdout_mod: 100
+
+methods:               # an Exact method (noise floor) is added automatically
+  - {name: qjl_v4_c,    cls: QJL,        b_v: 4, center: true}
+  - {name: tq_v2_c,     cls: TurboQuant, b_v: 2, center: true}
+  - {name: tq_v4_c,     cls: TurboQuant, b_v: 4, center: true}
+  - {name: h2o,         cls: H2O}
+  - {name: topk_oracle, cls: TopKOracle}
+  - {name: uniform,     cls: UniformSubset}
+  - {name: coreset_kh,  cls: KernelHalving}   # simplified discrepancy halving (not Cohen's exact algorithm)
+
+models:
+  - {id: e2-125m-baseline, snapshot: /opt/ml/input/data/e2final/baseline/step4769.pt}
+  - {id: e2-125m-qk_norm,  snapshot: /opt/ml/input/data/e2final/qk_norm/step4769.pt}
+  - {id: e2-125m-softcap,  snapshot: /opt/ml/input/data/e2final/softcap/step4769.pt}

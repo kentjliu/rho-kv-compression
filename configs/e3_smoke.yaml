@@ -1,0 +1,26 @@
+# Small CPU-friendly E3 run.
+seq_len: 512
+n_cont: 64
+n_seqs: 1
+budgets: [0.125, 0.25]
+calib_len: 128
+model_dtype: float32
+heads: {sample: 6}
+out_dir: outputs/e3_smoke
+
+eval_text:
+  n_docs: 8
+  min_tokens: 1000
+  holdout_mod: 100
+
+seeds: [0, 1]         # randomized methods (QJL, TurboQuant, coresets) run once per seed
+
+methods:
+  - {name: tq_v2_c,     cls: TurboQuant, b_v: 2, center: true}
+  - {name: h2o,         cls: H2O}
+  - {name: topk_oracle, cls: TopKOracle}
+  - {name: uniform,     cls: UniformSubset}
+  - {name: coreset_kh,  cls: KernelHalving}   # simplified discrepancy halving (not Cohen's exact algorithm)
+
+models:
+  - {id: EleutherAI/pythia-160m}

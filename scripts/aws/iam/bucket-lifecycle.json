@@ -1,0 +1,3 @@
+{"Rules": [{"ID": "expire-sagemaker-output", "Status": "Enabled",
+            "Filter": {"Prefix": "kv-rho-census/sm-output/"}, "Expiration": {"Days": 30},
+            "AbortIncompleteMultipartUpload": {"DaysAfterInitiation": 7}}]}

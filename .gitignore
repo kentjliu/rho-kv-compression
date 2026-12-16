@@ -1,0 +1,20 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Secrets
+.env
+
+# Large artifacts: keep in S3, not git
+/data/
+/checkpoints/
+/captures/
+/outputs/
+*.parquet
+*.bin
+*.safetensors
+*.pt
+wandb/

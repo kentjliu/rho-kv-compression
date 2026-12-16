@@ -1,0 +1,13 @@
+# E2 controlled pairs, 125M: 3 arms (baseline / qk_norm / softcap) x LR sweep, then 3 seeds at the chosen LR.
+#   uv run python -m kvrho.train.train --config configs/e2_125m.yaml --arm qk_norm --lr 1e-3 --seed 0
+preset: 125m
+seq_len: 2048
+total_tokens: 2.5e+9        # ~Chinchilla for 125M
+batch_tokens: 524288       # 256 sequences per step
+micro_batch: 8              # grad_accum 32; 8 x 2048 fits an A10G (24 GB), measured in the e2-calib job
+lr: 6.0e-4                 # sweep: 3e-4, 6e-4, 1.2e-3 (logit growth is LR dependent)
+warmup_steps: 700
+softcap: 30.0
+n_snapshots: 16
+data_dir: data/fineweb_edu_gpt2
+out_root: checkpoints/e2

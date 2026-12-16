@@ -1,0 +1,13 @@
+# Throughput/memory calibration for E2 (run with --max-steps ~20 per arm). Same model and batch as e2_125m.yaml.
+preset: 125m
+seq_len: 2048
+total_tokens: 2.5e+9
+batch_tokens: 524288
+micro_batch: 8             # 8 x 2048 tokens per forward; fp32 logits for 16 would be ~6.6 GB
+lr: 6.0e-4
+warmup_steps: 700
+softcap: 30.0
+n_snapshots: 2             # only step 0 (and the never-reached final step): no big uploads
+eval_every: 1000000
+data_dir: data/fineweb_edu_gpt2
+out_root: checkpoints/e2
